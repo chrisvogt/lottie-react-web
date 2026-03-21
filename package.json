@@ -11,6 +11,7 @@
   "scripts": {
     "build": ". ./.scripts/build.sh",
     "build-storybook": "storybook build",
+    "prepare": "npm run build",
     "release": "git add package.json && git commit -m 'chore: bump version number' && standard-version --first-release && git push --follow-tags origin master && npm publish",
     "prepublishOnly": "npm run build",
     "lint": "eslint src",
