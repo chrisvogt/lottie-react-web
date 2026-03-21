@@ -53,7 +53,7 @@ npm run storybook
 npm run build-storybook
 ```
 
-This repository now uses React 18 for local development and Storybook 10 for component examples. The published package peer dependency range supports React 16.8 through 18.
+This repository now uses React 18 for local development and Storybook 10 for component examples. The published package peer dependency range supports React 16.8 through 19.
 
 # Usage
 

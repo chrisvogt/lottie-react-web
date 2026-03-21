@@ -18,7 +18,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 * local development for this repository now requires Node 20+
 * the local dev and example environment now uses React 18
-* the published peer dependency range now starts at React 16.8 instead of React 0.14 / 15
+* the published peer dependency range now starts at React 16.8 instead of React 0.14 / 15, and now includes React 19
 
 ### [2.2.2](https://github.com/felippenardi/lottie-react-web/compare/v2.2.1...v2.2.2) (2020-06-10)
 

@@ -43,7 +43,7 @@ jobs:
         # Storybook and the modern test stack are intentionally validated in
         # separate jobs. This matrix is only here to confirm that the published
         # package still builds against the React peer range we claim to support.
-        react-version: ['16.8.0', '17.0.2', '18.3.1']
+        react-version: ['16.8.0', '17.0.2', '18.3.1', '19.2.4']
 
     steps:
       - uses: actions/checkout@v4
