@@ -5,16 +5,18 @@
 // Use `.scripts/user/pretest.js instead`.
 
 process.env.NODE_ENV = 'development';
-require('babel-core/register');
-require('babel-polyfill');
+require('@babel/register');
 
-// Add jsdom support, which is required for enzyme.
-var jsdom = require('jsdom').jsdom;
+// Add jsdom support for React component tests.
+var JSDOM = require('jsdom').JSDOM;
 
 var exposedProperties = ['window', 'navigator', 'document'];
+var dom = new JSDOM('<!doctype html><html><body></body></html>', {
+  url: 'http://localhost/',
+});
 
-global.document = jsdom('');
-global.window = document.defaultView;
+global.window = dom.window;
+global.document = dom.window.document;
 Object.keys(document.defaultView).forEach((property) => {
   if (typeof global[property] === 'undefined') {
     exposedProperties.push(property);
@@ -25,6 +27,23 @@ Object.keys(document.defaultView).forEach((property) => {
 global.navigator = {
   userAgent: 'node.js'
 };
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+global.window.requestAnimationFrame = function requestAnimationFrame(callback) {
+  return setTimeout(callback, 0);
+};
+global.window.cancelAnimationFrame = function cancelAnimationFrame(id) {
+  clearTimeout(id);
+};
+
+if (global.window.HTMLCanvasElement) {
+  global.window.HTMLCanvasElement.prototype.getContext = function getContext() {
+    return {
+      fillStyle: '',
+      fillRect: function fillRect() {},
+    };
+  };
+}
 
 process.on('unhandledRejection', function (error) {
   console.error('Unhandled Promise Rejection:');

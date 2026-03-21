@@ -1,12 +1,19 @@
 Lottie for React, [React Native](https://github.com/react-community/lottie-react-native), [iOS](https://github.com/airbnb/lottie-ios), and [Android](https://github.com/airbnb/lottie-android)
 ===
 
-[![npm Version](https://img.shields.io/npm/v/lottie-react-web.svg)](https://www.npmjs.com/package/lottie-react-web) [![License](https://img.shields.io/npm/l/lottie-react-web.svg)](https://www.npmjs.com/package/lottie-react-native)
+[![npm Version](https://img.shields.io/npm/v/lottie-react-web.svg)](https://www.npmjs.com/package/lottie-react-web) [![CI](https://github.com/chrisvogt/lottie-react-web/actions/workflows/ci.yml/badge.svg)](https://github.com/chrisvogt/lottie-react-web/actions/workflows/ci.yml) [![License](https://img.shields.io/npm/l/lottie-react-web.svg)](https://www.npmjs.com/package/lottie-react-web)
 
 <img width="500" src="images/lottie.png">
 <br/><br/>
 
 **Lottie component for React** with runtime animation control.
+
+This package has been refreshed for modern maintenance:
+- npm is the supported package manager for contributing and CI in this repository
+- CI runs lint, unit tests, and builds on Node 20, 22, and 24
+- Storybook 10 is available again for interactive examples and docs
+- local development in this repo now targets React 18
+- the legacy Babel 6 `core-js@2` toolchain path has been removed
 
 # Introduction
 
@@ -18,15 +25,35 @@ For the first time, designers can create **and ship** beautiful animations witho
 
 # Getting Started
 
-Get started with Lottie by installing the node module with yarn or npm:
+Get started with Lottie by installing the node module with your package manager of choice:
 
-```
-yarn add lottie-react-web
-```
-or
-```
+```sh
 npm i --save lottie-react-web
 ```
+
+```sh
+yarn add lottie-react-web
+```
+
+```sh
+pnpm add lottie-react-web
+```
+
+For local development, use Node 20+ with npm 9+.
+
+## Development
+
+Useful local commands:
+
+```sh
+npm run lint
+npm run testonly
+npm run build
+npm run storybook
+npm run build-storybook
+```
+
+This repository now uses React 18 for local development and Storybook 10 for component examples. The published package peer dependency range supports React 16.8 through 18.
 
 # Usage
 

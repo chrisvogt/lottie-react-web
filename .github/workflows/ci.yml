@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The maintained repo toolchain is expected to work across current LTS
+        # and current Node releases.
+        node-version: [20, 22, 24]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run testonly
+
+      - run: npm run build
+
+  react-compat:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Storybook and the modern test stack are intentionally validated in
+        # separate jobs. This matrix is only here to confirm that the published
+        # package still builds against the React peer range we claim to support.
+        react-version: ['16.8.0', '17.0.2', '18.3.1']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Keep Node fixed here so React compatibility results are not mixed
+          # together with unrelated Node-version differences.
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # Reinstall React after npm ci so we can smoke-check the library build
+      # against each supported React line without duplicating the whole lockfile.
+      - run: npm install --no-save react@${{ matrix.react-version }} react-dom@${{ matrix.react-version }}
+
+      - run: npm run build
+
+  storybook:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Latest Storybook sets the effective floor for the repo's local
+          # development environment, so we validate it independently.
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build-storybook
