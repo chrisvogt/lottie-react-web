@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [3.0.0](https://github.com/felippenardi/lottie-react-web/compare/v2.2.2...v3.0.0) (2026-03-20)
+
+### Maintenance
+
+* migrate the package build and test setup from Babel 6 to Babel 7
+* migrate local development and test dependencies to React 18.3.1
+* restore Storybook on the latest React Webpack stack and migrate examples to CSF stories
+* remove the deprecated `core-js@2` path from the project toolchain
+* standardize the repository on npm and remove `yarn.lock`
+* replace the Enzyme test setup with React Testing Library-compatible tests
+* add GitHub Actions coverage for lint, tests, and builds on Node 20, 22, and 24 plus a Storybook build job
+
+### BREAKING CHANGES
+
+* local development for this repository now requires Node 20+
+* the local dev and example environment now uses React 18
+* the published peer dependency range now starts at React 16.8 instead of React 0.14 / 15, and now includes React 19
+
 ### [2.2.2](https://github.com/felippenardi/lottie-react-web/compare/v2.2.1...v2.2.2) (2020-06-10)
 
 

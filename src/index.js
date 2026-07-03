@@ -1,7 +1,7 @@
-import React from "react";
-import PropTypes from "prop-types";
-import lottie from "lottie-web";
-import lottieApi from "lottie-api/dist/lottie_api";
+import React from 'react';
+import PropTypes from 'prop-types';
+import lottie from 'lottie-web';
+import lottieApi from 'lottie-api/dist/lottie_api';
 
 export default class Lottie extends React.Component {
   componentDidMount() {
@@ -12,7 +12,7 @@ export default class Lottie extends React.Component {
       autoplay,
       animationData,
       path,
-      renderer = "svg",
+      renderer = 'svg',
       rendererSettings,
       assetsPath,
     } = options;
@@ -43,18 +43,6 @@ export default class Lottie extends React.Component {
       this.playSegments(true);
     } else {
       this.play();
-    }
-  }
-
-  componentWillUpdate(nextProps /* , nextState */) {
-    /* Recreate the animation handle if the data is changed */
-    if (this.options.animationData !== nextProps.options.animationData) {
-      this.deRegisterEvents(this.props.eventListeners);
-      this.destroy();
-      this.options = { ...this.options, ...nextProps.options };
-      this.anim = lottie.loadAnimation(this.options);
-      this.animApi = lottieApi.createAnimationApi(this.anim);
-      this.registerEvents(nextProps.eventListeners);
     }
   }
 
@@ -89,6 +77,18 @@ export default class Lottie extends React.Component {
     this.options.animationData = null;
     this.anim = null;
     this.animApi = null;
+  }
+
+  componentWillUpdate(nextProps /* , nextState */) {
+    /* Recreate the animation handle if the data is changed */
+    if (this.options.animationData !== nextProps.options.animationData) {
+      this.deRegisterEvents(this.props.eventListeners);
+      this.destroy();
+      this.options = { ...this.options, ...nextProps.options };
+      this.anim = lottie.loadAnimation(this.options);
+      this.animApi = lottieApi.createAnimationApi(this.anim);
+      this.registerEvents(nextProps.eventListeners);
+    }
   }
 
   setSpeed() {
@@ -180,8 +180,6 @@ export default class Lottie extends React.Component {
     };
 
     return (
-      // Bug with eslint rules https://github.com/airbnb/javascript/issues/1374
-      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
       <div
         ref={(c) => {
           this.el = c;
@@ -199,6 +197,7 @@ export default class Lottie extends React.Component {
 Lottie.propTypes = {
   eventListeners: PropTypes.arrayOf(PropTypes.object),
   options: PropTypes.object.isRequired,
+  animationControl: PropTypes.object,
   height: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   width: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   isStopped: PropTypes.bool,

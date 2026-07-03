@@ -1,12 +1,14 @@
-import React from 'react';
-import { shallow, mount } from 'enzyme';
-import { expect } from 'chai';
-import sinon from 'sinon';
-import ReactLottie from '../index';
-import pinjump from '../stories/pinjump.json';
-import beatingHeart from '../stories/beating-heart.json';
+const React = require('react');
+const { render, cleanup } = require('@testing-library/react');
+const { expect } = require('chai');
+const sinon = require('sinon');
+const proxyquire = require('proxyquire').noCallThru().noPreserveCache();
 
-const { describe, it } = global;
+const pinjump = require('../stories/pinjump.json');
+const beatingHeart = require('../stories/beating-heart.json');
+
+const { describe, it, afterEach } = global;
+
 const defaultOptions = {
   loop: true,
   autoplay: true,
@@ -16,93 +18,188 @@ const defaultOptions = {
   },
 };
 
+function createHarness() {
+  const animation = {
+    isPaused: false,
+    animationData: null,
+    addEventListener: sinon.stub(),
+    destroy: sinon.stub(),
+    pause: sinon.stub(),
+    play: sinon.stub(),
+    playSegments: sinon.stub(),
+    removeEventListener: sinon.stub(),
+    setDirection: sinon.stub(),
+    setSpeed: sinon.stub(),
+    stop: sinon.stub(),
+  };
+
+  const animationApi = {
+    addValueCallback: sinon.stub(),
+    getKeyPath: function getKeyPath(property) {
+      return property;
+    },
+  };
+
+  const lottie = {
+    loadAnimation: sinon.spy(function loadAnimation(options) {
+      animation.animationData = options.animationData;
+      animation.loop = options.loop;
+      return animation;
+    }),
+  };
+
+  const lottieApi = {
+    createAnimationApi: sinon.stub().returns(animationApi),
+  };
+
+  const LottieComponent = proxyquire('../index', {
+    'lottie-api/dist/lottie_api': lottieApi,
+    'lottie-web': lottie,
+  }).default;
+
+  return {
+    LottieComponent,
+    animation,
+    animationApi,
+    lottie,
+    lottieApi,
+  };
+}
+
 describe('react-lottie', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   describe('props', () => {
     describe('ariaRole, ariaLabel, and title', () => {
       it('should set the aria role correctly', () => {
-        const component = shallow(
-          <ReactLottie
-            options={defaultOptions}
-            ariaRole="test"
-            ariaLabel="testlabel"
-            title="title"
-          />
+        const { LottieComponent } = createHarness();
+        const { container } = render(
+          React.createElement(LottieComponent, {
+            options: defaultOptions,
+            ariaRole: 'test',
+            ariaLabel: 'testlabel',
+            title: 'title',
+          })
         );
 
-        expect(component.find('div').prop('role')).to.equal('test');
-        expect(component.find('div').prop('aria-label')).to.equal('testlabel');
-        expect(component.find('div').prop('title')).to.equal('title');
+        const element = container.querySelector('div');
+
+        expect(element.getAttribute('role')).to.equal('test');
+        expect(element.getAttribute('aria-label')).to.equal('testlabel');
+        expect(element.getAttribute('title')).to.equal('title');
       });
     });
 
     describe('height and width', () => {
       it('should set the inline styles correctly', () => {
-        const component = shallow(
-          <ReactLottie
-            options={defaultOptions}
-            height={199}
-            width={188}
-          />
+        const { LottieComponent } = createHarness();
+        const { container } = render(
+          React.createElement(LottieComponent, {
+            options: defaultOptions,
+            height: 199,
+            width: 188,
+          })
         );
 
-        expect(component.find('div').prop('style').height).to.equal('199px');
-        expect(component.find('div').prop('style').width).to.equal('188px');
+        const element = container.querySelector('div');
+
+        expect(element.style.height).to.equal('199px');
+        expect(element.style.width).to.equal('188px');
       });
     });
   });
 
   describe('when props change', () => {
     it('should change the animation that is being played', () => {
-      const component = mount(<ReactLottie options={defaultOptions} />);
+      const ref = React.createRef();
+      const { LottieComponent, lottie } = createHarness();
+      const rendered = render(
+        React.createElement(LottieComponent, {
+          options: defaultOptions,
+          ref,
+        })
+      );
 
-      expect(component.instance().anim.animationData).to.equal(pinjump);
+      expect(ref.current.anim.animationData).to.equal(pinjump);
 
-      component.setProps({
-        options: {
-          ...defaultOptions,
-          animationData: beatingHeart,
-        },
-      });
+      rendered.rerender(
+        React.createElement(LottieComponent, {
+          options: {
+            ...defaultOptions,
+            animationData: beatingHeart,
+          },
+          ref,
+        })
+      );
 
-      expect(component.instance().anim.animationData).to.equal(beatingHeart);
+      expect(lottie.loadAnimation.calledTwice).to.equal(true);
+      expect(ref.current.anim.animationData).to.equal(beatingHeart);
     });
   });
 
   describe('component lifecycle', () => {
     describe('componentDidMount', () => {
       it('should register events', () => {
+        const ref = React.createRef();
+        const eventListener = {
+          eventName: 'complete',
+          callback: sinon.stub(),
+        };
+        const { LottieComponent } = createHarness();
+
+        render(
+          React.createElement(LottieComponent, {
+            eventListeners: [eventListener],
+            options: defaultOptions,
+            ref,
+          })
+        );
+
         const registerEventsSpy = sinon.stub();
-        const component = mount(<ReactLottie options={defaultOptions} />);
-
-        component.instance().registerEvents = registerEventsSpy;
-        component.update();
-
-        component.instance().componentDidMount();
+        ref.current.registerEvents = registerEventsSpy;
+        ref.current.componentDidMount();
 
         expect(registerEventsSpy.callCount).to.equal(1);
       });
 
       it('should load the animation', () => {
-        const component = mount(<ReactLottie options={defaultOptions} />);
-        const animation = component.instance().anim;
+        const ref = React.createRef();
+        const { LottieComponent } = createHarness();
 
-        expect(animation.animationData).to.equal(pinjump);
+        render(
+          React.createElement(LottieComponent, {
+            options: defaultOptions,
+            ref,
+          })
+        );
+
+        expect(ref.current.anim.animationData).to.equal(pinjump);
       });
     });
 
     describe('componentWillUpdate', () => {
       it('should register events when animationData changes', () => {
+        const ref = React.createRef();
+        const { LottieComponent } = createHarness();
+
+        render(
+          React.createElement(LottieComponent, {
+            options: defaultOptions,
+            ref,
+          })
+        );
+
         const registerEventsSpy = sinon.stub();
-        const component = mount(<ReactLottie options={defaultOptions} />);
+        ref.current.registerEvents = registerEventsSpy;
 
-        component.instance().registerEvents = registerEventsSpy;
-        component.update();
-
-        component.instance().componentWillUpdate({
+        ref.current.componentWillUpdate({
           options: {
             ...defaultOptions,
             animationData: beatingHeart,
           },
+          eventListeners: [],
         });
 
         expect(registerEventsSpy.callCount).to.equal(1);
@@ -111,27 +208,40 @@ describe('react-lottie', () => {
 
     describe('componentDidUnmount', () => {
       it('should de-register events', () => {
-        const spy = sinon.stub();
-        const component = mount(<ReactLottie options={defaultOptions} />);
+        const ref = React.createRef();
+        const { LottieComponent } = createHarness();
+        const rendered = render(
+          React.createElement(LottieComponent, {
+            options: defaultOptions,
+            ref,
+          })
+        );
 
-        component.instance().deRegisterEvents = spy;
-        component.update();
-        component.unmount();
+        const deRegisterEventsSpy = sinon.stub();
+        ref.current.deRegisterEvents = deRegisterEventsSpy;
+        rendered.unmount();
 
-        expect(spy.callCount).to.equal(1);
+        expect(deRegisterEventsSpy.callCount).to.equal(1);
       });
 
       it('should destroy the animation', () => {
-        const spy = sinon.stub();
-        const component = mount(<ReactLottie options={defaultOptions} />);
+        const ref = React.createRef();
+        const { LottieComponent } = createHarness();
+        const rendered = render(
+          React.createElement(LottieComponent, {
+            options: defaultOptions,
+            ref,
+          })
+        );
 
-        component.instance().anim = {
-          destroy: spy,
+        const destroySpy = sinon.stub();
+        ref.current.anim = {
+          destroy: destroySpy,
         };
 
-        component.unmount();
+        rendered.unmount();
 
-        expect(spy.callCount).to.equal(1);
+        expect(destroySpy.callCount).to.equal(1);
       });
     });
   });
