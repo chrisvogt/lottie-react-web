@@ -1,13 +1,20 @@
 {
-  "name": "lottie-react-web",
+  "name": "@chrisvogt/lottie-react-web",
   "version": "3.0.0",
   "description": "Lottie wrapper for React on the web.",
   "types": "./index.d.ts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/felippenardi/lottie-react-web"
+    "url": "https://github.com/chrisvogt/lottie-react-web"
   },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/index.js",
+    "index.d.ts"
+  ],
   "scripts": {
     "build": ". ./.scripts/build.sh",
     "build-storybook": "storybook build",
